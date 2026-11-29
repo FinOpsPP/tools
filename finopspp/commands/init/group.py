@@ -1,6 +1,5 @@
 """Command file for all Init group commands"""
 import os
-import sys
 import tomllib
 from pathlib import Path
 
@@ -69,7 +68,7 @@ def validate():
     else:
         click.secho(
             f'Validation for "{config_path}" passed', fg='green'
-            )
+        )
 
     if failed:
-        sys.exit(1)
+        raise click.UsageError('Validation Failed')

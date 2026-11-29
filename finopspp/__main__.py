@@ -1,8 +1,8 @@
 """primary code for the finopspp CLI"""
 import os
-import sys
 
 import click
+from click_mcp import click_mcp
 
 from finopspp.commands import utils
 from finopspp.commands.init import group as init_group
@@ -13,6 +13,7 @@ from finopspp.commands.inventory import group as inventory_group
 from finopspp.commands.variables import group as variables_group
 
 
+@click_mcp(server_name='finopspp')
 @click.group(cls=utils.ClickGroup)
 @click.pass_context
 def cli(ctx):
@@ -22,12 +23,9 @@ def cli(ctx):
     home_directory = os.path.expanduser('~')
     config_path = os.path.join(home_directory, '.finopspp', 'config.toml')
     if not os.path.exists(config_path) and 'init' not in ctx.invoked_subcommand:
-        click.secho(
-            'Tool configuration does not exist. Please run `finopspp init`',
-            err=True,
-            fg='red'
+        raise click.UsageError(
+            'Tool configuration does not exist. Please run `finopspp init`'
         )
-        sys.exit(1)
     if 'init' in ctx.invoked_subcommand:
         return
 

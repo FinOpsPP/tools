@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "finopspp"
-version = "0.3.1"
+version = "0.4.0"
 description = "CLI tool used for the FinOps++ Assessment."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -13,6 +13,7 @@ dependencies = [
     "click == 8.2.1",
     "click-didyoumean == 0.3.1",
     "click-help-colors == 0.9.4",
+    "click-mcp == 0.8.0",
     "GitPython == 3.1.62",
     "jinja2 == 3.1.6",
     "pandas == 2.3.2",

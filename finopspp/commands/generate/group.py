@@ -1,6 +1,5 @@
 """Command file for all Generate group commands"""
 import os
-import sys
 from importlib.resources import files
 
 import click
@@ -72,12 +71,10 @@ def assessment(ctx, profile, proposed, deprecated, variables):
         profile_spec['version'] = profile_metadata.get('Version')
 
     if not profile_spec.get('Domains'):
-        click.secho('Profile includes no domains. Exiting', err=True, fg='red')
-        sys.exit(1)
+        raise click.UsageError('Profile includes no domains')
 
     if not isinstance(profile_spec['Domains'], list):
-        click.secho(f'Domains for profile={profile} must be a list', err=True, fg='red')
-        sys.exit(1)
+        raise click.UsageError(f'Domains for profile={profile} must be a list')
 
     allowed_statuses = [StatusEnum.accepted.value]
     suffix = ''

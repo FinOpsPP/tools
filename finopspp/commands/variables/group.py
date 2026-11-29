@@ -1,6 +1,5 @@
 """Command file for the Variables command"""
 import os
-import sys
 import tomllib
 from importlib.resources import files
 
@@ -52,8 +51,7 @@ def new(name, profile, force):
     click.echo(f'Attempting to create "{path}" for profile={profile}:')
 
     if os.path.exists(path) and not force:
-        click.secho(f'Variables file for "{path}" already exists. Existing', err=True, fg='red')
-        sys.exit(1)
+        raise click.UsageError(f'Variables file for "{path}" already exists')
 
     with open(utils.ProfilesMap[profile], 'r', encoding='utf-8') as yaml_file:
         prof = yaml.safe_load(yaml_file)
@@ -192,4 +190,4 @@ def validate():
             )
 
     if failed:
-        sys.exit(1)
+        raise click.UsageError('Validation Failed')
