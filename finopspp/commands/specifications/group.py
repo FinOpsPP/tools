@@ -2,7 +2,6 @@
 import datetime
 import json
 import os
-import sys
 from importlib.resources import files
 
 import click
@@ -53,8 +52,7 @@ def new(id_, specification_type):
     click.echo(f'Attempting to create "{path}" for specification-type={specification_type}:')
 
     if os.path.exists(path):
-        click.secho(f'Specification "{path}" already exists. Existing', err=True, fg='red')
-        sys.exit(1)
+        raise click.UsageError(f'Specification "{path}" already exists')
 
     data = None
     match specification_type:
@@ -152,8 +150,7 @@ def show(id_, metadata, specification_type, no_numbers):
     ).joinpath(f'{file}.yaml')
 
     if not os.path.exists(path):
-        click.secho(f'Specification "{path}" does not exists. Existing', err=True, fg='red')
-        sys.exit(1)
+        raise click.UsageError(f'Specification "{path}" does not exists')
 
     specification_data = None
     with open(path, 'r', encoding='utf-8') as file:
@@ -280,7 +277,7 @@ def validate(selection, specification_type):
             )
 
     if failed:
-        sys.exit(1)
+        raise click.UsageError('Validation Failed')
 
 
 class AllOrIntRangeParamType(click.ParamType):
@@ -410,7 +407,7 @@ def update(selection, specification_type, major, force):
             )
 
     if failed:
-        sys.exit(1)
+        raise click.UsageError('Update Failed')
 
 
 @specifications.command()

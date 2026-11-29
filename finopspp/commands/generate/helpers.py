@@ -1,5 +1,4 @@
 """Helpers file for generate command group"""
-import sys
 import tomllib
 from importlib.resources import files
 
@@ -71,8 +70,7 @@ def overrides_collector(spec, profile, override_type='std'):
             click.secho(
                 f'Validation for override "{profile}" on {spec["Title"]} failed with --\n', fg='yellow'
             )
-            click.secho(str(val_error) + '\n' + 'Exiting early!', err=True, fg='red')
-            sys.exit(1)
+            raise click.UsageError(str(val_error)) from val_error
 
         # after validating the correct override, which we take to be the first with a given
         # title or Spec ID, we break out of the loop.
@@ -135,12 +133,9 @@ def domain_collector(profile, domain, domain_files, allowed_statuses):
     if spec.get('Capabilities') is None:
         spec['Capabilities'] = []
     if not isinstance(spec['Capabilities'], list):
-        click.secho(
-            f'Capabilities for domain={spec["Title"]} must be null or a list. Exiting',
-            err=True,
-            fg='red'
+        raise click.UsageError(
+            f'Capabilities for domain={spec["Title"]} must be null or a list'
         )
-        sys.exit(1)
 
     spec.get('Capabilities').extend(domain_override.get('AddIDs'))
 
@@ -181,12 +176,9 @@ def capability_collector(profile, capability, capability_files, domain_drops, al
     if spec.get('Actions') is None:
         spec['Actions'] = []
     if not isinstance(spec.get('Actions'), list):
-        click.secho(
-            f'Actions for capability={spec["TItle"]} must be null or a list. Exiting',
-            err=True,
-            fg='red'
+        raise click.UsageError(
+            f'Actions for capability={spec["TItle"]} must be null or a list'
         )
-        sys.exit(1)
 
     spec.get('Actions').extend(capability_override.get('AddIDs'))
 

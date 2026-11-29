@@ -98,26 +98,20 @@ def load_config(ctx, config_path):
 
     framework = config.get('framework')
     if not config.get('framework'):
-        click.secho(
-            f'Missing `framework` section in {config_path}. Exiting!',
-            err=True,
-            fg='red'
+        raise click.UsageError(
+            f'Missing `framework` section in {config_path}'
         )
-        sys.exit(1)
 
     project_path = framework.get('project_path')
     if not project_path and not os.path.exists(project_path):
-        click.secho(
+        raise click.UsageError(
             f'''Configuration requires a valid `project_path` field.
 
             Either the field was not included, or the path could not be found
             on your filesystem. Please check {config_path} to double check this
             field
-            ''',
-            err=True,
-            fg='red'
+            '''
         )
-        sys.exit(1)
 
     sys.path.insert(0, project_path)
     ctx.obj['PROJECT_PATH'] = project_path
@@ -128,12 +122,10 @@ def load_config(ctx, config_path):
         util.find_spec('specifications.domains') is None,
         util.find_spec('specifications.variables') is None
     ]):
-        click.secho(
-            'Your specifications directory appears to be missing one or more needed subdirectories. Exiting!',
-            err=True,
-            fg='red'
+        raise click.UsageError(
+            'Your specifications directory appears to be missing one or more needed subdirectories'
         )
-        sys.exit(1)
+
 
 ProfilesKeys = []
 ProfilesMap = {}
@@ -217,12 +209,9 @@ class AllDiffOrIntRangeParamType(click.ParamType):
 def safe_git_repo():
     """Safely find the FinOps++ Framework-Assessment local git repository"""
     if shutil.which('git') is None:
-        click.secho(
-            'Git must be installed and accessible to this tool to use this feature. Exiting!',
-            err=True,
-            fg='red'
+        raise click.UsageError(
+            'Git must be installed and accessible to this tool to use this feature'
         )
-        sys.exit(1)
 
     # find the finopspp module location in the file system
     # and use that as the basis for finding the Framework-Assessment
@@ -232,17 +221,13 @@ def safe_git_repo():
         # the finopspp tool will not be in the same directory a the .git folder
         # so allow searching of parents.
         repo = git.Repo(path, search_parent_directories=True)
-    except git.exc.InvalidGitRepositoryError:
-        click.secho(
-            f'Provided path {path} does not contain a local git repository. Missing .git folder',
-            err=True,
-            fg='red'
-        )
-        sys.exit(1)
+    except git.exc.InvalidGitRepositoryError as git_error:
+        raise click.UsageError(
+            f'Provided path {path} does not contain a local git repository. Missing .git folder'
+        ) from git_error
 
     if 'Framework-Assessment' not in repo.git_dir:
-        click.secho('Path to local Framework-Assessment not found', err=True, fg='red')
-        sys.exit(1)
+        raise click.UsageError('Path to local Framework-Assessment not found')
 
     return repo
 
