@@ -3,7 +3,7 @@ name: Testing
 on:
   pull_request:
     paths:
-      - 'src/**'
+      - 'finopspp/**'
 
 permissions:
   contents: read
