@@ -27,7 +27,7 @@ dependencies = [
 
 [project.optional-dependencies]
 validation = [
-    "pylint == 4.0.3"
+    "pylint == 4.0.9"
 ]
 testing = [
     "pytest == 9.0.1"
